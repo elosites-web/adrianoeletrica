@@ -208,7 +208,9 @@ function Jobs() {
         </small>
         {msg ? (
           <>
-            <p className="message">{msg}</p>
+            <p role="status" className="message">
+              {msg}
+            </p>
             <a
               className="btn wide"
               href={wa(msg)}
@@ -231,16 +233,48 @@ function Jobs() {
 function App() {
   const [mode, set] = useState(""),
     [menu, toggle] = useState(false);
+  const [section, setSection] = useState("inicio");
+  useEffect(() => {
+    const update = () => {
+      const top = document.querySelector("header")?.offsetHeight ?? 82;
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      const visible = ["contato", "servicos"].find(
+        (id) =>
+          (document.getElementById(id)?.getBoundingClientRect().top ??
+            Infinity) <=
+          top + 24,
+      );
+      setSection(atEnd ? "contato" : (visible ?? "inicio"));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (mode) dialog.current?.showModal();
+    if (mode && dialog.current) {
+      dialog.current.showModal();
+      dialog.current.scrollTop = 0;
+    }
   }, [mode]);
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 881px)");
+    const closeMenu = () => toggle(false);
+    desktop.addEventListener("change", closeMenu);
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggle(false);
     };
     window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("keydown", esc);
+      desktop.removeEventListener("change", closeMenu);
+    };
   }, []);
   const show = (s: string) => {
     toggle(false);
@@ -256,11 +290,30 @@ function App() {
           }}
         >
           <Logo />
-          <nav className={menu ? "open" : ""}>
-            <a href="#inicio">Início</a>
-            <a href="#servicos">Serviços</a>
+          <nav
+            aria-label="Principal"
+            id="navegacao"
+            className={menu ? "open" : ""}
+          >
+            <a
+              href="#inicio"
+              aria-current={section === "inicio" ? "location" : undefined}
+            >
+              Início
+            </a>
+            <a
+              href="#servicos"
+              aria-current={section === "servicos" ? "location" : undefined}
+            >
+              Serviços
+            </a>
             <button onClick={() => show("jobs")}>Trabalhe conosco</button>
-            <a href="#contato">Contato</a>
+            <a
+              href="#contato"
+              aria-current={section === "contato" ? "location" : undefined}
+            >
+              Contato
+            </a>
           </nav>
           <a className="btn head" href={wa()} target="_blank" rel="noreferrer">
             <Whats />
@@ -268,7 +321,8 @@ function App() {
           </a>
           <button
             className="menu"
-            aria-label="Menu"
+            aria-label={menu ? "Fechar menu" : "Abrir menu"}
+            aria-controls="navegacao"
             aria-expanded={menu}
             onClick={() => toggle(!menu)}
           >
@@ -276,10 +330,12 @@ function App() {
           </button>
         </div>
       </header>
-      <main id="inicio">
+      <main id="inicio" inert={menu}>
         <section className="hero">
           <img
             className="photo"
+            width="1536"
+            height="1024"
             src="/eletricista.webp"
             fetchPriority="high"
             alt="Imagem ilustrativa de um eletricista diante de um quadro de distribuição"
@@ -384,7 +440,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer>
+      <footer inert={menu}>
         <div className="wrap row">
           <Logo />
           <small>Protótipo visual • Imagem ilustrativa</small>
@@ -393,13 +449,13 @@ function App() {
           </a>
         </div>
       </footer>
-      <aside>
+      <aside inert={menu} aria-label="Proposta da ēloSites">
         <div className="wrap row">
           <a href="https://elosites.ia.br" target="_blank" rel="noreferrer">
             <img src="/elo.webp" alt="ēloSites" />
           </a>
           <span>
-            Prévia exclusiva para <b>Adriano Elétrica</b>
+            Proposta visual para <b>Adriano Elétrica</b>
           </span>
           <button className="btn" onClick={() => show("proposal")}>
             Ver proposta <ChevronRight size={20} />
