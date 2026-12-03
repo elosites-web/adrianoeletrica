@@ -68,15 +68,164 @@ function Whats() {
     </svg>
   );
 }
-function Logo() {
+function Brand() {
   return (
-    <a href="#inicio" className="logo">
+    <>
       <img src="/raio.svg" alt="" />
       <span>
         ADRIANO<small>ELÉTRICA</small>
       </span>
+    </>
+  );
+}
+function Logo() {
+  return (
+    <a href="#inicio" className="logo">
+      <Brand />
     </a>
   );
+}
+const point = "-23.1571488,-46.8579236";
+const mapAddress = "Rua Miguel Chanchencow, 16, Vale Azul, Jundiaí, SP, Brasil";
+const directions =
+  "https://www.google.com/maps/dir/?api=1&destination=" +
+  encodeURIComponent(point) +
+  "&travelmode=driving&dir_action=navigate";
+const waze =
+  "https://www.waze.com/ul?ll=" +
+  encodeURIComponent(point) +
+  "&navigate=yes&utm_source=adrianoeletrica";
+function LocationSection() {
+  const [open, setOpen] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  return (
+    <section id="localizacao" aria-labelledby="local-title">
+      <div className="wrap location-wrap">
+        <div>
+          <div className="tag">
+            <MapPin size={17} />
+            Jundiaí e região
+          </div>
+          <h2 id="local-title">Localização</h2>
+          <p>
+            Rua Miguel Chanchencow, 16
+            <br />
+            Vale Azul, Jundiaí – SP
+            <br />
+            CEP 13218-723
+          </p>
+          <h3>Como chegar</h3>
+          <div className="routes">
+            <a
+              className="btn maps"
+              href={directions}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Iniciar rota pelo Google Maps"
+            >
+              <img src="/google-maps.png" alt="" width="24" height="24" />
+              Google Maps
+              <ArrowUpRight size={16} />
+            </a>
+            <a
+              className="btn waze"
+              href={waze}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Iniciar rota pelo Waze"
+            >
+              <img src="/waze.png" alt="" width="25" height="25" />
+              Waze
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </div>
+        <div className="map-panel">
+          <iframe
+            ref={frame}
+            loading="lazy"
+            title="Mapa da Adriano Elétrica em Jundiaí"
+            src={
+              "https://www.google.com/maps?q=" +
+              encodeURIComponent(mapAddress) +
+              "&hl=pt-BR&z=16&output=embed"
+            }
+            tabIndex={open ? 0 : -1}
+            aria-hidden={!open}
+            inert={!open}
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+          {!open && (
+            <button
+              className="veil"
+              onClick={() => {
+                setOpen(true);
+                requestAnimationFrame(() => frame.current?.focus());
+              }}
+              aria-label="Visualizar mapa interativo da Adriano Elétrica"
+            >
+              <span className="logo">
+                <Brand />
+              </span>
+              <span className="reveal">
+                <MapPin size={17} />
+                Ver mapa
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FloatingWhatsApp({ hidden }: { hidden: boolean }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>(".hero")!;
+    const header = document.querySelector("header")!;
+    let timer: number | undefined;
+    let outside = false;
+    const pastHero = () =>
+      window.scrollY > 0 &&
+      hero.getBoundingClientRect().bottom <=
+        header.getBoundingClientRect().bottom;
+    const update = () => {
+      const next = pastHero();
+      if (next === outside) return;
+      outside = next;
+      window.clearTimeout(timer);
+      setReady(false);
+      if (next)
+        timer = window.setTimeout(() => {
+          if (pastHero()) setReady(true);
+        }, 5000);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(hero);
+    observer.observe(header);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return ready && !hidden ? (
+    <a
+      className="float-wa"
+      aria-label="Pedir orçamento pelo WhatsApp do Adriano"
+      href={wa()}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Whats />
+    </a>
+  ) : null;
 }
 function Proposal() {
   const [pay, set] = useState(0);
@@ -234,13 +383,19 @@ function App() {
   const [mode, set] = useState(""),
     [menu, toggle] = useState(false);
   const [section, setSection] = useState("inicio");
+  const selection = useRef("");
+  const select = (id: string) => {
+    selection.current = id;
+    setSection(id);
+  };
   useEffect(() => {
     const update = () => {
       const top = document.querySelector("header")?.offsetHeight ?? 82;
       const atEnd =
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 2;
-      const visible = ["contato", "servicos"].find(
+      if (selection.current) return;
+      const visible = ["contato", "localizacao", "trabalhe", "servicos"].find(
         (id) =>
           (document.getElementById(id)?.getBoundingClientRect().top ??
             Infinity) <=
@@ -248,10 +403,39 @@ function App() {
       );
       setSection(atEnd ? "contato" : (visible ?? "inicio"));
     };
+    const release = () => {
+      selection.current = "";
+    };
+    const keys = (e: KeyboardEvent) => {
+      if (
+        [
+          "PageUp",
+          "PageDown",
+          "Home",
+          "End",
+          "ArrowUp",
+          "ArrowDown",
+          " ",
+        ].includes(e.key)
+      )
+        release();
+    };
+    const restore = () => {
+      release();
+      update();
+    };
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    window.addEventListener("keydown", keys);
+    window.addEventListener("popstate", restore);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("popstate", restore);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -264,7 +448,7 @@ function App() {
     }
   }, [mode]);
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 881px)");
+    const desktop = window.matchMedia("(min-width: 1001px)");
     const closeMenu = () => toggle(false);
     desktop.addEventListener("change", closeMenu);
     const esc = (e: KeyboardEvent) => {
@@ -286,7 +470,11 @@ function App() {
         <div
           className="wrap row"
           onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a")) toggle(false);
+            const link = (e.target as HTMLElement).closest("a");
+            if (link) {
+              if (link.hash) select(link.hash.slice(1));
+              toggle(false);
+            }
           }}
         >
           <Logo />
@@ -307,7 +495,21 @@ function App() {
             >
               Serviços
             </a>
-            <button onClick={() => show("jobs")}>Trabalhe conosco</button>
+            <button
+              aria-current={section === "trabalhe" ? "location" : undefined}
+              onClick={() => {
+                select("trabalhe");
+                show("jobs");
+              }}
+            >
+              Trabalhe conosco
+            </button>
+            <a
+              href="#localizacao"
+              aria-current={section === "localizacao" ? "location" : undefined}
+            >
+              Localização
+            </a>
             <a
               href="#contato"
               aria-current={section === "contato" ? "location" : undefined}
@@ -360,7 +562,11 @@ function App() {
                 <Whats />
                 Pedir orçamento
               </a>
-              <a className="more" href="#servicos">
+              <a
+                className="more"
+                href="#servicos"
+                onClick={() => select("servicos")}
+              >
                 Ver serviços <ArrowDown size={18} />
               </a>
             </div>
@@ -391,7 +597,7 @@ function App() {
             </div>
           </div>
         </section>
-        <section className="jobs">
+        <section id="trabalhe" className="jobs">
           <div className="wrap row">
             <HardHat size={48} />
             <div>
@@ -406,6 +612,7 @@ function App() {
             </button>
           </div>
         </section>
+        <LocationSection />
         <section id="contato">
           <div className="wrap">
             <div>
@@ -426,11 +633,7 @@ function App() {
                 <Mail />
                 {email}
               </a>
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=Rua+Miguel+Chanchencow+16+Vale+Azul+Jundiai+SP"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="#localizacao" onClick={() => select("localizacao")}>
                 <MapPin />
                 Rua Miguel Chanchencow, 16
                 <br />
@@ -440,7 +643,8 @@ function App() {
           </div>
         </section>
       </main>
-      <footer inert={menu}>
+      <FloatingWhatsApp hidden={menu || Boolean(mode)} />
+      <footer inert={menu} onClick={() => select("inicio")}>
         <div className="wrap row">
           <Logo />
           <small>Protótipo visual • Imagem ilustrativa</small>
