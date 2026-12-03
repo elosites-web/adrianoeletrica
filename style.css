@@ -11,6 +11,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 82px;
   --y: #ffca19;
+  --accent: #40e2f5;
+  --accent-dark: #006d80;
   --bg: #101113;
   color: #fff;
   font:
@@ -55,7 +57,7 @@ address {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 3px solid #75aeff;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .wrap {
@@ -112,7 +114,7 @@ nav {
   font-size: 14px;
 }
 nav [aria-current] {
-  color: var(--y);
+  color: var(--accent);
 }
 .btn {
   display: inline-flex;
@@ -216,7 +218,7 @@ p {
   font-size: 15px;
 }
 .more svg {
-  color: var(--y);
+  color: var(--accent);
 }
 h2 {
   font-size: clamp(42px, 4.1vw, 68px);
@@ -325,7 +327,7 @@ aside {
   width: 100%;
   z-index: 6;
   background: #151622f7;
-  border-top: 1px solid #888ffb66;
+  border-top: 1px solid #40e2f555;
   backdrop-filter: blur(18px);
 }
 aside .row {
@@ -346,13 +348,13 @@ aside span {
 }
 aside .btn {
   min-height: 46px;
-  background: #b5b9ff;
+  background: var(--accent);
   gap: 18px;
   padding: 0 20px;
   font-size: 15px;
 }
 aside .btn:hover {
-  background: #d7daff;
+  background: #95f3ff;
 }
 dialog {
   background: #17181c;
@@ -448,7 +450,7 @@ summary {
   margin-bottom: 12px;
 }
 details a {
-  color: #b5b9ff;
+  color: var(--accent);
 }
 form label {
   font-size: 14px;
@@ -790,7 +792,7 @@ html:has(nav.open) aside {
 .routes .btn:hover {
   background: #fff;
   color: #101113;
-  box-shadow: 0 0 0 2px var(--y);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .map-panel {
   position: relative;
@@ -823,7 +825,7 @@ html:has(nav.open) aside {
   -webkit-backdrop-filter: blur(3px);
 }
 .veil:hover {
-  background-color: #ffca1914;
+  background-color: #40e2f515;
 }
 .veil:focus-visible {
   outline-offset: -5px;
@@ -843,7 +845,7 @@ html:has(nav.open) aside {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--y);
+  background: var(--accent);
   color: #101113;
   border-radius: 8px;
   font-size: 14px;
@@ -888,7 +890,7 @@ footer .wrap {
     content: "";
     width: 4px;
     height: 25px;
-    background: var(--y);
+    background: var(--accent);
     border-radius: 3px;
   }
   nav.open {
@@ -950,5 +952,23 @@ footer .wrap {
   nav {
     gap: 21px;
     white-space: nowrap;
+  }
+}
+
+nav a:hover,
+nav button:hover,
+.more:hover,
+.intro .tag svg,
+#localizacao .tag svg {
+  color: var(--accent);
+}
+#servicos a:focus-visible {
+  outline-color: var(--accent-dark);
+}
+@media (min-width: 1001px) {
+  nav [aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
   }
 }
