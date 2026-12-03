@@ -699,3 +699,38 @@ form input {
     transition: none !important;
   }
 }
+
+/* Reserva o canto inferior direito para o selo inserido pela hospedagem. */
+@media (min-width: 681px) {
+  body:has(#nl-badge-frame) aside .row {
+    padding-right: max(0px, calc(228px - (100vw - 100%) / 2));
+  }
+}
+@media (max-width: 920px) {
+  body:has(#nl-badge-frame) aside span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  body:has(#nl-badge-frame) aside .row {
+    justify-content: flex-start;
+  }
+  body:has(#nl-badge-frame) aside .row > a {
+    display: none;
+  }
+}
+@media (max-width: 409px) {
+  body:has(#nl-badge-frame) aside .row {
+    height: 124px;
+    align-items: flex-start;
+    padding-top: 8px;
+    justify-content: space-between;
+  }
+  body:has(#nl-badge-frame) aside .row > a {
+    display: block;
+    margin-top: 9px;
+  }
+  body:has(#nl-badge-frame) {
+    padding-bottom: 124px;
+  }
+}
