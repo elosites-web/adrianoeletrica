@@ -1,0 +1,12 @@
+[build]
+command = "npm run build"
+publish = "dist"
+
+[context.production]
+command = "echo 'Prototipo sem publicacao em producao' && exit 1"
+
+[[headers]]
+for = "/*"
+[headers.values]
+X-Robots-Tag = "noindex, nofollow, noarchive"
+Referrer-Policy = "no-referrer"
